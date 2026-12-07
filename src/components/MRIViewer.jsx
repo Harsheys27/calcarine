@@ -18,6 +18,32 @@ export default function MRIViewer() {
   const [colormap, setColormap] = useState('gray')
   const [coordinates, setCoordinates] = useState([0, 0, 0])
 
+  const [slices, setSlices] = useState([50, 50, 50])
+  const [zoom, setZoom] = useState(100)
+  const [orientation, setOrientation] = useState(true)
+
+  function synchronizeLocation(nv) {
+    const position = nv.scene.crosshairPos
+
+    if (!position) return
+
+    const fractions = Array.from(position).slice(0, 3)
+
+    if (!fractions.every(Number.isFinite)) return
+
+    setSlices(
+      fractions.map(value =>
+        Math.max(0, Math.min(100, Math.round(value * 100)))
+      )
+    )
+
+    const mm = Array.from(nv.frac2mm(position)).slice(0, 3)
+
+    if (mm.every(Number.isFinite)) {
+      setCoordinates(mm)
+    }
+  }
+
   useEffect(() => {
     const container = containerRef.current
     const canvas = document.createElement('canvas')
@@ -38,13 +64,9 @@ export default function MRIViewer() {
       isColorbar: false,
     })
 
-    nv.onLocationChange = (data) => {
-      if (!cancelled && data?.mm?.length >= 3) {
-        const mm = Array.from(data.mm).slice(0, 3)
-
-        if (mm.every(Number.isFinite)) {
-          setCoordinates(mm)
-        }
+    nv.onLocationChange = () => {
+      if (!cancelled && nv.volumes.length > 0) {
+        synchronizeLocation(nv)
       }
     }
 
@@ -73,6 +95,8 @@ export default function MRIViewer() {
           min: nv.volumes[0].cal_min,
           max: nv.volumes[0].cal_max,
         }
+
+        synchronizeLocation(nv)
 
         setReady(true)
         setStatus('MNI152 / VOLUME LOADED')
@@ -153,6 +177,76 @@ export default function MRIViewer() {
     changeColormap('gray')
   }
 
+  function changeSlice(axis, value) {
+    const nv = nvRef.current
+
+    if (!nv) return
+
+    nv.scene.crosshairPos[axis] = value / 100
+
+    nv.drawScene()
+    synchronizeLocation(nv)
+  }
+
+  function changeZoom(value) {
+    const nv = nvRef.current
+
+    if (!nv) return
+
+    if (nv.scene.pan2Dxyzmm) {
+      nv.scene.pan2Dxyzmm[3] = value / 100
+    }
+
+    nv.drawScene()
+    setZoom(value)
+  }
+
+  function toggleOrientation() {
+    const nv = nvRef.current
+
+    if (!nv) return
+
+    const next = !orientation
+
+    nv.opts.isOrientationText = next
+
+    nv.drawScene()
+    setOrientation(next)
+  }
+
+  function centerVolume() {
+    const nv = nvRef.current
+
+    if (!nv) return
+
+    nv.scene.crosshairPos[0] = 0.5
+    nv.scene.crosshairPos[1] = 0.5
+    nv.scene.crosshairPos[2] = 0.5
+
+    nv.drawScene()
+    synchronizeLocation(nv)
+  }
+
+  function resetNavigation() {
+    const nv = nvRef.current
+
+    if (!nv) return
+
+    if (nv.scene.pan2Dxyzmm) {
+      nv.scene.pan2Dxyzmm[0] = 0
+      nv.scene.pan2Dxyzmm[1] = 0
+      nv.scene.pan2Dxyzmm[2] = 0
+    }
+
+    changeZoom(100)
+    centerVolume()
+
+    nv.opts.isOrientationText = true
+    setOrientation(true)
+
+    nv.drawScene()
+  }
+
   function toggleCrosshair() {
     const nv = nvRef.current
 
@@ -175,6 +269,10 @@ export default function MRIViewer() {
     setContrast(100)
     setColormap('gray')
     setCoordinates([0, 0, 0])
+    setSlices([50, 50, 50])
+    setZoom(100)
+    setOrientation(true)
+
     setStatus('REINITIALIZING VOLUME')
     setRevision(value => value + 1)
   }
@@ -242,6 +340,8 @@ export default function MRIViewer() {
           RESET VOLUME
         </button>
       </div>
+
+      {/* IMAGE PROCESSING */}
 
       <div className="mri-panel-heading">
         <span>01 / IMAGE PROCESSING</span>
@@ -337,6 +437,146 @@ export default function MRIViewer() {
         >
           RESET INTENSITY
         </button>
+
+      </div>
+
+      {/* SPATIAL NAVIGATION */}
+
+      <div className="mri-panel-heading">
+        <span>02 / SPATIAL NAVIGATION</span>
+        <span>PRECISION WORKSTATION</span>
+      </div>
+
+      <div className="mri-navigation">
+
+        {[
+          {
+            axis: 2,
+            code: 'AX',
+            name: 'AXIAL',
+            dimension: 'Z',
+            start: 'INFERIOR',
+            end: 'SUPERIOR',
+          },
+          {
+            axis: 1,
+            code: 'CO',
+            name: 'CORONAL',
+            dimension: 'Y',
+            start: 'POSTERIOR',
+            end: 'ANTERIOR',
+          },
+          {
+            axis: 0,
+            code: 'SA',
+            name: 'SAGITTAL',
+            dimension: 'X',
+            start: 'LEFT',
+            end: 'RIGHT',
+          },
+        ].map(plane => (
+          <div
+            className="mri-navigation-row"
+            key={plane.axis}
+          >
+            <div className="mri-axis-icon">
+              {plane.code}
+            </div>
+
+            <div className="mri-control">
+
+              <div className="mri-navigation-label">
+                <label htmlFor={`slice-${plane.axis}`}>
+                  {plane.name} / {plane.dimension}-AXIS
+                </label>
+
+                <span>
+                  {slices[plane.axis]}%
+                </span>
+              </div>
+
+              <input
+                id={`slice-${plane.axis}`}
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value={slices[plane.axis]}
+                disabled={!ready}
+                onChange={e =>
+                  changeSlice(
+                    plane.axis,
+                    Number(e.target.value)
+                  )
+                }
+              />
+
+              <div className="mri-range-labels">
+                <span>{plane.start}</span>
+                <span>{plane.end}</span>
+              </div>
+
+            </div>
+          </div>
+        ))}
+
+        <div className="mri-control mri-zoom-control">
+
+          <div className="mri-navigation-label">
+            <label htmlFor="mri-zoom">
+              2D IMAGE MAGNIFICATION
+            </label>
+
+            <span>{(zoom / 100).toFixed(1)}×</span>
+          </div>
+
+          <input
+            id="mri-zoom"
+            type="range"
+            min="50"
+            max="300"
+            step="10"
+            value={zoom}
+            disabled={!ready}
+            onChange={e =>
+              changeZoom(Number(e.target.value))
+            }
+          />
+
+          <div className="mri-range-labels">
+            <span>0.5×</span>
+            <span>1.0×</span>
+            <span>3.0×</span>
+          </div>
+
+        </div>
+
+        <div className="mri-navigation-buttons">
+
+          <button
+            disabled={!ready}
+            className={orientation ? 'active' : ''}
+            onClick={toggleOrientation}
+          >
+            ORIENTATION {orientation ? 'ON' : 'OFF'}
+          </button>
+
+          <button
+            disabled={!ready}
+            onClick={centerVolume}
+          >
+            CENTER VOLUME
+          </button>
+
+          <button
+            disabled={!ready}
+            className="mri-navigation-reset"
+            onClick={resetNavigation}
+          >
+            RESET NAVIGATION
+          </button>
+
+        </div>
 
       </div>
 

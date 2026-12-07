@@ -894,3 +894,117 @@ footer {
     flex-wrap: wrap;
   }
 }
+
+/* ========================================
+   TOMOGRAPHIA / SPATIAL NAVIGATION
+======================================== */
+
+.mri-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  background: #101215;
+}
+
+.mri-navigation-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #292e32;
+}
+
+.mri-axis-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #343b3d;
+  background: #0b0d10;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.mri-navigation-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.mri-navigation-label > span {
+  color: #a3bdb4;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.mri-zoom-control {
+  padding-bottom: 24px;
+  border-bottom: 1px solid #292e32;
+}
+
+.mri-navigation-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mri-navigation-buttons button {
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #343b3d;
+  background: #0d1012;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mri-navigation-buttons button:hover:not(:disabled),
+.mri-navigation-buttons button.active {
+  background: #19201f;
+  border-color: #809b92;
+  color: #c0d1cb;
+}
+
+.mri-navigation-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mri-navigation-reset {
+  grid-column: 1 / -1;
+}
+
+.mri-viewer:fullscreen {
+  overflow-y: auto;
+  background: #0b0d10;
+}
+
+@media (max-width: 700px) {
+  .mri-navigation {
+    padding: 16px;
+  }
+
+  .mri-navigation-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .mri-axis-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 12px;
+  }
+
+  .mri-navigation-buttons {
+    grid-template-columns: 1fr;
+  }
+}
