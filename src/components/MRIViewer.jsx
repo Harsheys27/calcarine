@@ -5,12 +5,18 @@ import { Niivue } from '@niivue/niivue'
 export default function MRIViewer() {
   const containerRef = useRef(null)
   const nvRef = useRef(null)
+  const intensityRef = useRef(null)
 
   const [ready, setReady] = useState(false)
   const [view, setView] = useState('multi')
   const [status, setStatus] = useState('INITIALIZING MRI ENGINE')
   const [crosshair, setCrosshair] = useState(true)
   const [revision, setRevision] = useState(0)
+
+  const [brightness, setBrightness] = useState(100)
+  const [contrast, setContrast] = useState(100)
+  const [colormap, setColormap] = useState('gray')
+  const [coordinates, setCoordinates] = useState([0, 0, 0])
 
   useEffect(() => {
     const container = containerRef.current
@@ -32,6 +38,16 @@ export default function MRIViewer() {
       isColorbar: false,
     })
 
+    nv.onLocationChange = (data) => {
+      if (!cancelled && data?.mm?.length >= 3) {
+        const mm = Array.from(data.mm).slice(0, 3)
+
+        if (mm.every(Number.isFinite)) {
+          setCoordinates(mm)
+        }
+      }
+    }
+
     async function initialize() {
       try {
         await nv.attachToCanvas(canvas)
@@ -39,19 +55,24 @@ export default function MRIViewer() {
         if (cancelled) return
 
         await nv.loadVolumes([
-            {
-                url: '/scans/mni152.nii.gz',
-                name: 'mni152.nii.gz',
-                colormap: 'gray',
-                opacity: 1,
-            },
-            ])
+          {
+            url: '/scans/mni152.nii.gz',
+            name: 'mni152.nii.gz',
+            colormap: 'gray',
+            opacity: 1,
+          },
+        ])
 
         if (cancelled) return
 
         nv.setSliceType(nv.sliceTypeMultiplanar)
 
         nvRef.current = nv
+
+        intensityRef.current = {
+          min: nv.volumes[0].cal_min,
+          max: nv.volumes[0].cal_max,
+        }
 
         setReady(true)
         setStatus('MNI152 / VOLUME LOADED')
@@ -95,6 +116,43 @@ export default function MRIViewer() {
     setView(nextView)
   }
 
+  function changeColormap(value) {
+    const nv = nvRef.current
+
+    if (!nv || !nv.volumes[0]) return
+
+    nv.volumes[0].colormap = value
+    nv.updateGLVolume()
+
+    setColormap(value)
+  }
+
+  function adjustIntensity(b, c) {
+    const nv = nvRef.current
+    const original = intensityRef.current
+
+    if (!nv || !original || !nv.volumes[0]) return
+
+    const range = original.max - original.min
+    const center = (original.max + original.min) / 2
+
+    const shift = ((100 - b) / 100) * range
+    const width = range * (100 / c)
+
+    nv.volumes[0].cal_min = center + shift - width / 2
+    nv.volumes[0].cal_max = center + shift + width / 2
+
+    nv.updateGLVolume()
+
+    setBrightness(b)
+    setContrast(c)
+  }
+
+  function resetIntensity() {
+    adjustIntensity(100, 100)
+    changeColormap('gray')
+  }
+
   function toggleCrosshair() {
     const nv = nvRef.current
 
@@ -113,6 +171,10 @@ export default function MRIViewer() {
     setReady(false)
     setView('multi')
     setCrosshair(true)
+    setBrightness(100)
+    setContrast(100)
+    setColormap('gray')
+    setCoordinates([0, 0, 0])
     setStatus('REINITIALIZING VOLUME')
     setRevision(value => value + 1)
   }
@@ -179,6 +241,103 @@ export default function MRIViewer() {
         >
           RESET VOLUME
         </button>
+      </div>
+
+      <div className="mri-panel-heading">
+        <span>01 / IMAGE PROCESSING</span>
+        <span>INTENSITY WORKSTATION</span>
+      </div>
+
+      <div className="mri-advanced">
+
+        <div className="mri-control">
+          <label htmlFor="mri-brightness">
+            BRIGHTNESS / {brightness}%
+          </label>
+
+          <input
+            id="mri-brightness"
+            type="range"
+            min="25"
+            max="175"
+            value={brightness}
+            disabled={!ready}
+            onChange={e =>
+              adjustIntensity(Number(e.target.value), contrast)
+            }
+          />
+
+          <div className="mri-range-labels">
+            <span>LOW</span>
+            <span>HIGH</span>
+          </div>
+        </div>
+
+        <div className="mri-control">
+          <label htmlFor="mri-contrast">
+            CONTRAST / {contrast}%
+          </label>
+
+          <input
+            id="mri-contrast"
+            type="range"
+            min="25"
+            max="200"
+            value={contrast}
+            disabled={!ready}
+            onChange={e =>
+              adjustIntensity(brightness, Number(e.target.value))
+            }
+          />
+
+          <div className="mri-range-labels">
+            <span>SOFT</span>
+            <span>SHARP</span>
+          </div>
+        </div>
+
+        <div className="mri-control">
+          <label htmlFor="mri-colormap">
+            SPECTRAL COLORMAP
+          </label>
+
+          <select
+            id="mri-colormap"
+            value={colormap}
+            disabled={!ready}
+            onChange={e => changeColormap(e.target.value)}
+          >
+            <option value="gray">GRAYSCALE</option>
+            <option value="hot">THERMAL</option>
+            <option value="cool">COOL</option>
+            <option value="viridis">VIRIDIS</option>
+            <option value="plasma">PLASMA</option>
+          </select>
+        </div>
+
+        <div className="mri-control">
+          <label>ANATOMICAL COORDINATES / MM</label>
+
+          <div className="mri-coordinates">
+            {['X', 'Y', 'Z'].map((axis, index) => (
+              <div key={axis}>
+                <span>{axis}</span>
+                <strong>
+                  {coordinates[index].toFixed(1)}
+                </strong>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button
+          className="mri-reset-intensity"
+          disabled={!ready}
+          onClick={resetIntensity}
+        >
+          RESET INTENSITY
+        </button>
+
       </div>
 
       <div className="mri-footer">
