@@ -1,0 +1,230 @@
+
+.cerebrum-page {
+  min-height: 100vh;
+  background: #090b0e;
+  color: #e6e8e4;
+}
+
+.cerebrum-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 4%;
+  border-bottom: 1px solid #292e32;
+  font-family: monospace;
+  font-size: 10px;
+  color: #809b92;
+  letter-spacing: 1px;
+}
+
+.cerebrum-nav button {
+  background: none;
+  border: none;
+  color: #e6e8e4;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.cerebrum-nav button:hover {
+  color: #809b92;
+}
+
+.cerebrum-heading {
+  padding: 45px 4% 35px;
+}
+
+.cerebrum-label {
+  color: #809b92;
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.cerebrum-heading h1 {
+  font-size: clamp(45px, 7vw, 100px);
+  letter-spacing: -4px;
+  line-height: 1.1;
+  margin: 18px 0;
+}
+
+.cerebrum-heading h1 span {
+  color: #809b92;
+}
+
+.cerebrum-heading p {
+  color: #8b9298;
+  font-size: 18px;
+}
+
+.cerebrum-workspace {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 270px;
+  gap: 16px;
+  padding: 0 4% 50px;
+  align-items: start;
+}
+
+.anatomy-sidebar,
+.specimen-sidebar,
+.cerebrum-viewport {
+  min-width: 0;
+  background: #101216;
+  border: 1px solid #292e32;
+}
+
+.panel-label {
+  padding: 18px;
+  border-bottom: 1px solid #292e32;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.structure-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 17px 15px;
+  border: none;
+  border-bottom: 1px solid #22272b;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: #a7adaf;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.structure-button span {
+  font-family: monospace;
+  color: #667c75;
+  font-size: 10px;
+}
+
+.structure-button:hover,
+.structure-button.selected {
+  background: #809b9215;
+  color: #e6e8e4;
+  border-left-color: #809b92;
+}
+
+.directory-note {
+  padding: 22px 18px;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.directory-note p {
+  color: #777f86;
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0;
+  margin-top: 12px;
+}
+
+.cerebrum-viewport .brain-viewer {
+  border: none;
+}
+
+.cerebrum-viewport .brain-canvas {
+  height: 520px;
+}
+
+.viewport-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 9px;
+  border-top: 1px solid #292e32;
+}
+
+.specimen-sidebar h2 {
+  font-size: 26px;
+  font-weight: 500;
+  margin: 24px 18px 8px;
+}
+
+.latin-name {
+  color: #809b92;
+  font-size: 13px;
+  font-style: italic;
+  padding: 0 18px;
+}
+
+.specimen-sidebar > p {
+  padding: 0 18px;
+  margin: 20px 0;
+  color: #969da2;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.specimen-field {
+  border-top: 1px solid #292e32;
+  padding: 18px;
+}
+
+.specimen-field span {
+  color: #809b92;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.specimen-field p {
+  font-size: 13px;
+  color: #bfc4c5;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+.cerebrum-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 25px 4%;
+  border-top: 1px solid #292e32;
+  color: #777f86;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+@media (max-width: 1100px) {
+  .cerebrum-workspace {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .specimen-sidebar {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .cerebrum-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cerebrum-nav > span:nth-child(2) {
+    display: none;
+  }
+
+  .cerebrum-viewport .brain-canvas {
+    height: 350px;
+  }
+
+  .cerebrum-viewport {
+    grid-row: 1;
+  }
+}
