@@ -758,3 +758,440 @@ footer {
     letter-spacing: -2px;
   }
 }
+
+/* ========================================
+   TOMOGRAPHIA / INTENSITY WORKSTATION
+======================================== */
+
+.mri-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #292e32;
+  border-bottom: 1px solid #292e32;
+  background: #0d1012;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.mri-advanced {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 24px;
+  padding: 24px;
+  background: #101215;
+}
+
+.mri-control {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mri-control label {
+  color: #809b92;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.mri-control input[type="range"] {
+  width: 100%;
+  height: 4px;
+  margin: 8px 0;
+  accent-color: #809b92;
+  cursor: pointer;
+}
+
+.mri-range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #626d6a;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.mri-control select {
+  width: 100%;
+  background: #0b0d10;
+  border: 1px solid #343b3d;
+  color: #b8c4c0;
+  padding: 12px;
+  font-family: monospace;
+  font-size: 11px;
+  outline: none;
+  cursor: pointer;
+}
+
+.mri-control select:focus {
+  border-color: #809b92;
+}
+
+.mri-coordinates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mri-coordinates > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: #0b0d10;
+  border: 1px solid #292e32;
+  font-family: monospace;
+}
+
+.mri-coordinates span {
+  font-size: 9px;
+  color: #626d6a;
+}
+
+.mri-coordinates strong {
+  font-size: 15px;
+  font-weight: 400;
+  color: #a3bdb4;
+}
+
+.mri-reset-intensity {
+  grid-column: 1 / -1;
+  padding: 14px;
+  border: 1px solid #343b3d;
+  background: transparent;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.mri-reset-intensity:hover:not(:disabled) {
+  background: #19201f;
+  border-color: #809b92;
+}
+
+.mri-advanced button:disabled,
+.mri-advanced input:disabled,
+.mri-advanced select:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .mri-advanced {
+    grid-template-columns: 1fr;
+  }
+
+  .mri-panel-heading {
+    flex-wrap: wrap;
+  }
+}
+
+/* ========================================
+   TOMOGRAPHIA / SPATIAL NAVIGATION
+======================================== */
+
+.mri-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  background: #101215;
+}
+
+.mri-navigation-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #292e32;
+}
+
+.mri-axis-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #343b3d;
+  background: #0b0d10;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.mri-navigation-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.mri-navigation-label > span {
+  color: #a3bdb4;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.mri-zoom-control {
+  padding-bottom: 24px;
+  border-bottom: 1px solid #292e32;
+}
+
+.mri-navigation-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mri-navigation-buttons button {
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #343b3d;
+  background: #0d1012;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mri-navigation-buttons button:hover:not(:disabled),
+.mri-navigation-buttons button.active {
+  background: #19201f;
+  border-color: #809b92;
+  color: #c0d1cb;
+}
+
+.mri-navigation-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mri-navigation-reset {
+  grid-column: 1 / -1;
+}
+
+.mri-viewer:fullscreen {
+  overflow-y: auto;
+  background: #0b0d10;
+}
+
+@media (max-width: 700px) {
+  .mri-navigation {
+    padding: 16px;
+  }
+
+  .mri-navigation-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .mri-axis-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 12px;
+  }
+
+  .mri-navigation-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ========================================
+   TOMOGRAPHIA / DATASET MANAGEMENT
+======================================== */
+
+.mri-dataset-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  background: #101215;
+}
+
+.mri-dropzone {
+  width: 100%;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 30px 16px;
+  background: #0b0d10;
+  border: 1px dashed #455650;
+  color: #809b92;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mri-dropzone:hover,
+.mri-dropzone.dragging {
+  background: #19201f;
+  border-color: #a3bdb4;
+}
+
+.mri-dropzone strong {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  color: #a3bdb4;
+}
+
+.mri-dropzone span {
+  font-size: 12px;
+  color: #7d8985;
+}
+
+.mri-dropzone small {
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #626d6a;
+}
+
+.mri-dataset-record {
+  border: 1px solid #292e32;
+  background: #0b0d10;
+  padding: 20px;
+  min-width: 0;
+}
+
+.mri-dataset-record-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #809b92;
+}
+
+.mri-dataset-status {
+  color: #a3bdb4;
+}
+
+.mri-dataset-name {
+  margin-top: 18px;
+  font-family: monospace;
+  font-size: 18px;
+  color: #c4cfcb;
+  overflow-wrap: anywhere;
+}
+
+.mri-dataset-description {
+  margin-top: 8px;
+  color: #7d8985;
+  font-size: 12px;
+}
+
+.mri-metadata-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 24px;
+  background: #292e32;
+  border: 1px solid #292e32;
+}
+
+.mri-metadata-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #101215;
+}
+
+.mri-metadata-grid span {
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #809b92;
+}
+
+.mri-metadata-grid strong {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 400;
+  color: #b8c4c0;
+}
+
+.mri-dataset-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mri-dataset-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 14px;
+  border: 1px solid #343b3d;
+  background: #0d1012;
+  color: #809b92;
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+}
+
+.mri-dataset-actions button:hover:not(:disabled) {
+  border-color: #809b92;
+  background: #19201f;
+}
+
+.mri-dataset-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mri-privacy-notice {
+  text-align: center;
+  font-family: monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #809b92;
+}
+
+.mri-research-notice {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #626d6a;
+}
+
+.mri-file-error {
+  padding: 14px;
+  border: 1px solid #684343;
+  background: #201414;
+  color: #c98f8f;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+@media (max-width: 700px) {
+  .mri-dataset-panel {
+    padding: 16px;
+  }
+
+  .mri-dataset-actions,
+  .mri-metadata-grid {
+    grid-template-columns: 1fr;
+  }
+}
