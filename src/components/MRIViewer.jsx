@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Niivue } from '@niivue/niivue'
 
-export default function MRIViewer() {
+export default function MRIViewer({ onDatasetChange }) {
   const containerRef = useRef(null)
   const nvRef = useRef(null)
   const intensityRef = useRef(null)
@@ -135,9 +135,11 @@ export default function MRIViewer() {
           max: volume.cal_max,
         }
 
-        setMetadata({
+        const datasetMetadata = {
           name: datasetName,
 
+          isCustom: Boolean(dataset),
+ 
           dimensions: Array.from(
             header?.dims || []
           ).slice(1, 4),
@@ -149,7 +151,9 @@ export default function MRIViewer() {
           size: dataset
             ? (dataset.size / (1024 * 1024)).toFixed(2)
             : null,
-        })
+}
+
+setMetadata(datasetMetadata)
 
         synchronizeLocation(nv)
 
@@ -196,6 +200,11 @@ export default function MRIViewer() {
     }
 
   }, [revision, dataset])
+  // SYNCHRONIZE DATASET RECORD WITH PARENT PAGE
+
+useEffect(() => {
+  onDatasetChange?.(metadata)
+}, [metadata, onDatasetChange])
 
   // ANATOMICAL VIEW MODES
 
