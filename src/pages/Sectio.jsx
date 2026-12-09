@@ -16,6 +16,7 @@ import DissectionViewer from '../components/DissectionViewer'
 import {
   dissectionStructures,
   dissectionCategories,
+  dissectionPresets,
   totalMeshes,
 } from '../data/dissection'
 
@@ -36,6 +37,38 @@ export default function Sectio({ onBack }) {
   const [explosion, setExplosion] = useState(0)
   const [viewerKey, setViewerKey] = useState(0)
 
+  const [activeTab, setActiveTab] = useState('explore')
+
+  const [section, setSection] = useState({
+    enabled: false,
+    axis: 'sagittal',
+    position: 50,
+    reverse: false,
+  })
+
+  function updateSection(changes) {
+    setSection((previous) => ({
+      ...previous,
+      ...changes,
+    }))
+  }
+
+  function resetSection() {
+    setSection({
+      enabled: false,
+      axis: 'sagittal',
+      position: 50,
+      reverse: false,
+    })
+  }
+  const [cameraRequest, setCameraRequest] =
+    useState(null)
+
+  function changeOrientation(view) {
+    setAutoRotate(false)
+    setCameraRequest({ view })
+  }
+
   const selected = dissectionStructures.find(
     (structure) => structure.id === selectedStructure
   )
@@ -49,6 +82,38 @@ export default function Sectio({ onBack }) {
         .toLowerCase()
         .includes(search.toLowerCase())
   )
+
+  function getPresetHidden(preset) {
+    return preset.visible
+      ? dissectionStructures
+          .filter((structure) =>
+            !preset.visible.includes(structure.id)
+          )
+          .map((structure) => structure.id)
+      : preset.hidden ?? []
+  }
+
+  const activePreset = dissectionPresets.find((preset) => {
+    const hidden = getPresetHidden(preset)
+
+    return (
+      hidden.length === hiddenStructures.length &&
+      hidden.every((id) => hiddenStructures.includes(id))
+    )
+  })
+
+  function applyPreset(id) {
+    const preset = dissectionPresets.find(
+      (item) => item.id === id
+    )
+
+    if (!preset) return
+
+    setHiddenStructures(getPresetHidden(preset))
+    setSelectedStructure(null)
+    setStructureOpacity({})
+    setSearch('')
+  }
 
   function toggleVisibility(id) {
     setHiddenStructures((previous) =>
@@ -85,6 +150,9 @@ export default function Sectio({ onBack }) {
   setAutoRotate(false)
   setExplosion(0)
   setSearch('')
+  resetSection()
+  setActiveTab('explore')
+  setCameraRequest(null)
   setViewerKey((previous) => previous + 1)
 }
 
@@ -270,7 +338,94 @@ export default function Sectio({ onBack }) {
           </div>
 
           
-<div className="sectio-explosion-panel">
+
+          <nav
+            className="sectio-control-tabs"
+            aria-label="Dissection controls"
+          >
+            {[
+              ['explore', 'Explore', Layers],
+              ['orient', 'Orient', Focus],
+              ['section', 'Section', Layers],
+              ['display', 'Display', Eye],
+            ].map(([id, label, Icon]) => (
+              <button
+                key={id}
+                className={
+                  activeTab === id ? 'active' : ''
+                }
+                aria-pressed={activeTab === id}
+                onClick={() => setActiveTab(id)}
+              >
+                <Icon size={15} />
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="sectio-control-content">
+
+            <div
+              className="sectio-tab-content"
+              hidden={activeTab !== 'explore'}
+            >
+
+<div className="sectio-presets-panel">
+
+    <div className="sectio-presets-heading">
+      <Layers size={15} />
+      <span>ANATOMICAL EXPLORATION</span>
+    </div>
+
+    <div className="sectio-presets-grid">
+      {dissectionPresets.map((preset) => (
+        <button
+          key={preset.id}
+          className={
+            activePreset?.id === preset.id ? 'active' : ''
+          }
+          aria-pressed={activePreset?.id === preset.id}
+          onClick={() => applyPreset(preset.id)}
+          title={preset.description}
+        >
+          {preset.name}
+        </button>
+      ))}
+    </div>
+
+    <div className="sectio-preset-description">
+      <span>
+        {activePreset?.description ??
+          'Custom anatomical dissection.'}
+      </span>
+      <strong>{visibleCount} / {dissectionStructures.length}</strong>
+    </div>
+
+    <div className="sectio-layer-controls">
+      <span>DISSECTION DEPTH</span>
+
+      <div>
+        {[
+          ['complete', '01 / Surface'],
+          ['subcortical', '02 / Subcortical'],
+          ['deep-brain', '03 / Deep']
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            className={
+              activePreset?.id === id ? 'active' : ''
+            }
+            onClick={() => applyPreset(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+  </div>
+
+  <div className="sectio-explosion-panel">
 
   <div className="sectio-explosion-heading">
     <div>
@@ -327,9 +482,219 @@ export default function Sectio({ onBack }) {
 
 </div>
 
+
+          </div>
+
+            <div
+              className="sectio-tab-content"
+              hidden={activeTab !== 'orient'}
+            >
+
+              <div className="sectio-orientation-panel">
+
+            <div className="sectio-orientation-heading">
+              <Focus size={15} />
+              <span>ANATOMICAL ORIENTATION</span>
+            </div>
+
+            <div className="sectio-orientation-grid">
+              {[
+                ['anterior', 'ANT', 'Anterior'],
+                ['posterior', 'POST', 'Posterior'],
+                ['left', 'LEFT', 'Left lateral'],
+                ['right', 'RIGHT', 'Right lateral'],
+                ['superior', 'SUP', 'Superior'],
+                ['inferior', 'INF', 'Inferior'],
+              ].map(([id, short, label]) => (
+                <button
+                  key={id}
+                  onClick={() => changeOrientation(id)}
+                  title={label}
+                  aria-label={label}
+                >
+                  <strong>{short}</strong>
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              className="sectio-reframe-button"
+              onClick={() => changeOrientation('reframe')}
+            >
+              <Focus size={13} />
+              Reframe visible anatomy
+            </button>
+
+          </div>
+
+
+          </div>
+
+            <div
+              className="sectio-tab-content"
+              hidden={activeTab !== 'section'}
+            >
+
+              <div className="sectio-section-panel">
+
+            <div className="sectio-section-heading">
+
+              <div>
+                <Layers size={15} />
+                <span>ANATOMICAL SECTIONING</span>
+              </div>
+
+              <button
+                className={
+                  section.enabled ? 'active' : ''
+                }
+                aria-pressed={section.enabled}
+                onClick={() =>
+                  updateSection({
+                    enabled: !section.enabled,
+                  })
+                }
+              >
+                {section.enabled ? 'ENABLED' : 'DISABLED'}
+              </button>
+
+            </div>
+
+            <div className="sectio-section-axes">
+
+              {[
+                ['sagittal', 'Sagittal'],
+                ['coronal', 'Coronal'],
+                ['axial', 'Axial'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  className={
+                    section.axis === id ? 'active' : ''
+                  }
+                  aria-pressed={section.axis === id}
+                  onClick={() =>
+                    updateSection({
+                      axis: id,
+                      enabled: true,
+                    })
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+
+            </div>
+
+            <div className="sectio-section-depth">
+
+              <label htmlFor="sectio-section-position">
+                SECTION POSITION
+              </label>
+
+              <strong>{section.position}%</strong>
+
+            </div>
+
+            <input
+              id="sectio-section-position"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={section.position}
+              disabled={!section.enabled}
+              onChange={(event) =>
+                updateSection({
+                  position: Number(event.target.value),
+                })
+              }
+            />
+
+            <div className="sectio-section-labels">
+              <span>0%</span>
+              <span>MIDLINE</span>
+              <span>100%</span>
+            </div>
+
+            <div className="sectio-section-actions">
+
+              <button
+                className={
+                  section.reverse ? 'active' : ''
+                }
+                aria-pressed={section.reverse}
+                disabled={!section.enabled}
+                onClick={() =>
+                  updateSection({
+                    reverse: !section.reverse,
+                  })
+                }
+              >
+                Reverse clipping
+              </button>
+
+              <button onClick={resetSection}>
+                <RotateCcw size={13} />
+                Reset section
+              </button>
+
+            </div>
+
+          </div>
+
+          </div>
+
+            <div
+              className="sectio-tab-content"
+              hidden={activeTab !== 'display'}
+            >
+              <div className="sectio-display-panel">
+
+                <div className="sectio-display-heading">
+                  <Eye size={15} />
+                  DISPLAY CONTROLS
+                </div>
+
+                <div className="sectio-display-status">
+                  Advanced display controls are planned
+                  for Phase 7.6.4 and 7.6.5.
+                </div>
+
+                <div className="sectio-display-actions">
+                  <button
+                    onClick={() =>
+                      setAutoRotate((previous) => !previous)
+                    }
+                    className={autoRotate ? 'active' : ''}
+                  >
+                    <Rotate3D size={15} />
+                    {autoRotate
+                      ? 'Stop rotation'
+                      : 'Automatic rotation'}
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      changeOrientation('reframe')
+                    }
+                  >
+                    <Focus size={15} />
+                    Reframe anatomy
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
           <div className="sectio-canvas">
             <DissectionViewer
                 key={viewerKey}
+                cameraRequest={cameraRequest}
+                section={section}
                 hiddenStructures={hiddenStructures}
                 structureOpacity={structureOpacity}
                 selectedStructure={selectedStructure}

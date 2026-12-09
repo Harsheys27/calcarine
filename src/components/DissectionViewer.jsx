@@ -11,11 +11,11 @@ import {
   Canvas,
   useLoader,
   useFrame,
+  useThree,
 } from '@react-three/fiber'
 
 import {
   OrbitControls,
-  Bounds,
   Html,
 } from '@react-three/drei'
 
@@ -69,6 +69,7 @@ function AnatomicalStructure({
   structure,
   sourceModels,
   assemblyCenter,
+  clippingPlanes,
   visible,
   opacity,
   selected,
@@ -176,6 +177,9 @@ function AnatomicalStructure({
     objects.forEach((object) => {
       object.traverse((child) => {
         if (child.isMesh) {
+          child.material.clippingPlanes =
+            clippingPlanes
+
           child.material.opacity = opacity
 
           child.material.transparent =
@@ -197,7 +201,7 @@ function AnatomicalStructure({
         }
       })
     })
-  }, [objects, opacity, selected])
+  }, [objects, opacity, selected, clippingPlanes])
 
 
   // MATERIAL CLEANUP
@@ -224,6 +228,13 @@ function AnatomicalStructure({
       onClick={(event) => {
         if (!visible) return
 
+        if (
+          clippingPlanes.some(
+            (plane) =>
+              plane.distanceToPoint(event.point) < 0
+          )
+        ) return
+
         event.stopPropagation()
         onSelect?.(structure.id)
       }}
@@ -239,9 +250,251 @@ function AnatomicalStructure({
 }
 
 
+
+// ANATOMICAL CAMERA DIRECTIONS
+
+const ANATOMICAL_DIRECTIONS = {
+  anterior: [0, 0, 1],
+  posterior: [0, 0, -1],
+  left: [1, 0, 0],
+  right: [-1, 0, 0],
+  superior: [0, 1, 0.001],
+  inferior: [0, -1, 0.001],
+}
+
+
+// INTELLIGENT CAMERA FRAMING
+
+function IntelligentCamera({
+  structureModels,
+  assemblyCenter,
+  hiddenStructures,
+  explosion,
+  cameraRequest,
+}) {
+  const { camera, controls, size } = useThree()
+
+  const destination = useRef(null)
+  const lastRequest = useRef(null)
+
+  const visibilityKey = [...hiddenStructures]
+    .sort()
+    .join('|')
+
+  useEffect(() => {
+    if (!controls) return
+
+    const cancel = () => {
+      destination.current = null
+    }
+
+    controls.addEventListener('start', cancel)
+
+    return () => {
+      controls.removeEventListener('start', cancel)
+    }
+  }, [controls])
+
+  useEffect(() => {
+    if (!controls || size.height === 0) return
+
+    const bounds = new THREE.Box3()
+
+    const rotation = new THREE.Matrix4()
+      .makeRotationX(-Math.PI / 2)
+
+    const hidden = new Set(
+      visibilityKey.split('|').filter(Boolean)
+    )
+
+    structureModels.forEach(({ structure, models }) => {
+      if (hidden.has(structure.id)) return
+
+      const structureBounds = new THREE.Box3()
+
+      models.forEach((model) => {
+        model.updateMatrixWorld(true)
+        structureBounds.expandByObject(model)
+      })
+
+      if (structureBounds.isEmpty()) return
+
+      const center = structureBounds.getCenter(
+        new THREE.Vector3()
+      )
+
+      const direction = center
+        .clone()
+        .sub(assemblyCenter)
+
+      if (direction.lengthSq() < 0.000001) {
+        direction.set(0, 0, 1)
+      } else {
+        direction.normalize()
+      }
+
+      const offset = direction.multiplyScalar(
+        explosion * EXPLOSION_DISTANCE
+      )
+
+      structureBounds.translate(
+        assemblyCenter.clone().negate().add(offset)
+      )
+
+      structureBounds.applyMatrix4(rotation)
+
+      bounds.union(structureBounds)
+    })
+
+    if (bounds.isEmpty()) {
+      destination.current = null
+      return
+    }
+
+    const sphere = bounds.getBoundingSphere(
+      new THREE.Sphere()
+    )
+
+    const verticalFov = THREE.MathUtils.degToRad(
+      camera.fov
+    )
+
+    const horizontalFov = 2 * Math.atan(
+      Math.tan(verticalFov / 2) *
+      (size.width / size.height)
+    )
+
+    const limitingFov = Math.min(
+      verticalFov,
+      horizontalFov
+    )
+
+    const distance = Math.max(
+      10,
+      sphere.radius /
+      Math.sin(limitingFov / 2) * 1.12
+    )
+
+    let requestedDirection =
+      destination.current?.direction ?? null
+
+    if (cameraRequest !== lastRequest.current) {
+      lastRequest.current = cameraRequest
+
+      const vector =
+        ANATOMICAL_DIRECTIONS[cameraRequest?.view]
+
+      requestedDirection = vector
+        ? new THREE.Vector3(...vector).normalize()
+        : null
+    }
+
+    destination.current = {
+      target: sphere.center.clone(),
+      distance,
+      direction: requestedDirection,
+    }
+
+  }, [
+    camera,
+    controls,
+    structureModels,
+    assemblyCenter,
+    visibilityKey,
+    explosion,
+    cameraRequest,
+    size.width,
+    size.height,
+  ])
+
+  useFrame((_, delta) => {
+    if (!controls || !destination.current) return
+
+    const {
+      target,
+      distance,
+      direction: desiredDirection,
+    } = destination.current
+
+    const direction = camera.position
+      .clone()
+      .sub(controls.target)
+
+    const currentDistance = direction.length()
+
+    if (currentDistance < 0.001) {
+      direction.set(0, 0, 1)
+    } else {
+      direction.normalize()
+    }
+
+    const alpha = 1 - Math.exp(-5 * delta)
+
+    if (desiredDirection) {
+      const rotation = new THREE.Quaternion()
+        .setFromUnitVectors(
+          direction,
+          desiredDirection
+        )
+
+      const step = new THREE.Quaternion()
+        .slerp(rotation, alpha)
+
+      direction.applyQuaternion(step).normalize()
+    }
+
+    controls.target.lerp(target, alpha)
+
+    const nextDistance = THREE.MathUtils.lerp(
+      currentDistance,
+      distance,
+      alpha
+    )
+
+    camera.position.copy(
+      controls.target.clone().addScaledVector(
+        direction,
+        nextDistance
+      )
+    )
+
+    controls.update()
+
+    if (
+      controls.target.distanceTo(target) < 0.01 &&
+      Math.abs(nextDistance - distance) < 0.01 &&
+      (
+        !desiredDirection ||
+        direction.angleTo(desiredDirection) < 0.002
+      )
+    ) {
+      controls.target.copy(target)
+
+      if (desiredDirection) {
+        direction.copy(desiredDirection)
+      }
+
+      camera.position.copy(
+        target.clone().addScaledVector(
+          direction,
+          distance
+        )
+      )
+
+      controls.update()
+      destination.current = null
+    }
+  })
+
+  return null
+}
+
+
 // COMPLETE ANATOMICAL ASSEMBLY
 
 function BrainAssembly({
+  section,
+  cameraRequest,
   hiddenStructures,
   structureOpacity,
   selectedStructure,
@@ -298,9 +551,91 @@ function BrainAssembly({
   }, [loadedModels])
 
 
+
+  // ANATOMICAL CLIPPING ENGINE
+
+  const anatomicalBounds = useMemo(() => {
+    const bounds = new THREE.Box3()
+
+    loadedModels.forEach((model) => {
+      model.updateMatrixWorld(true)
+      bounds.expandByObject(model)
+    })
+
+    bounds.translate(
+      assemblyCenter.clone().negate()
+    )
+
+    bounds.applyMatrix4(
+      new THREE.Matrix4()
+        .makeRotationX(-Math.PI / 2)
+    )
+
+    return bounds
+  }, [loadedModels, assemblyCenter])
+
+
+  const clippingPlanes = useMemo(() => {
+    if (!section?.enabled) return []
+
+    const axis = {
+      sagittal: 'x',
+      coronal: 'z',
+      axial: 'y',
+    }[section.axis] ?? 'x'
+
+    const clearance =
+      explosion * EXPLOSION_DISTANCE
+
+    const minimum =
+      anatomicalBounds.min[axis] - clearance
+
+    const maximum =
+      anatomicalBounds.max[axis] + clearance
+
+    const fraction = THREE.MathUtils.clamp(
+      section.position / 100,
+      0,
+      1
+    )
+
+    const coordinate = THREE.MathUtils.lerp(
+      minimum,
+      maximum,
+      fraction
+    )
+
+    const normal = new THREE.Vector3()
+
+    normal[axis] = section.reverse ? -1 : 1
+
+    const point = new THREE.Vector3()
+
+    point[axis] = coordinate
+
+    const plane = new THREE.Plane()
+      .setFromNormalAndCoplanarPoint(
+        normal,
+        point
+      )
+
+    return [plane]
+
+  }, [section, anatomicalBounds, explosion])
+
+
   // RENDER COMPLETE BRAIN
 
   return (
+    <>
+      <IntelligentCamera
+        cameraRequest={cameraRequest}
+        structureModels={structureModels}
+        assemblyCenter={assemblyCenter}
+        hiddenStructures={hiddenStructures}
+        explosion={explosion}
+      />
+
     <group
       rotation={[-Math.PI / 2, 0, 0]}
     >
@@ -319,6 +654,8 @@ function BrainAssembly({
               structure={structure}
 
               sourceModels={models}
+
+              clippingPlanes={clippingPlanes}
 
               assemblyCenter={assemblyCenter}
 
@@ -347,6 +684,7 @@ function BrainAssembly({
         )}
       </group>
     </group>
+    </>
   )
 }
 
@@ -354,6 +692,8 @@ function BrainAssembly({
 // MAIN DISSECTION VIEWER
 
 export default function DissectionViewer({
+  section = null,
+  cameraRequest = null,
   hiddenStructures = [],
   structureOpacity = {},
   selectedStructure = null,
@@ -366,7 +706,7 @@ export default function DissectionViewer({
       style={{
         width: '100%',
         height: '100%',
-        minHeight: '500px',
+        minHeight: '0px',
         position: 'relative',
         background: '#0b100f',
         overflow: 'hidden',
@@ -381,6 +721,10 @@ export default function DissectionViewer({
         }}
 
         dpr={[1, 2]}
+
+        onCreated={({ gl }) => {
+          gl.localClippingEnabled = true
+        }}
 
         gl={{
           antialias: true,
@@ -449,12 +793,10 @@ export default function DissectionViewer({
         <Suspense
           fallback={<LoadingIndicator />}
         >
-          <Bounds
-            fit
-            clip
-            margin={1.6}
-          >
+
             <BrainAssembly
+              section={section}
+              cameraRequest={cameraRequest}
               hiddenStructures={
                 hiddenStructures
               }
@@ -471,7 +813,7 @@ export default function DissectionViewer({
 
               explosion={explosion}
             />
-          </Bounds>
+          
         </Suspense>
 
       </Canvas>
