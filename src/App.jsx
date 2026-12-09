@@ -4,6 +4,7 @@ import './App.css'
 import BrainViewer from './components/BrainViewer'
 import Cerebrum from './pages/Cerebrum'
 import Tomographia from './pages/Tomographia'
+import Sectio from './pages/Sectio'
 
 const modules = [
   {
@@ -80,6 +81,16 @@ if (currentPage === 'tomographia') {
     />
   )
 }
+if (currentPage === 'sectio') {
+  return (
+    <Sectio
+      onBack={() => {
+        setCurrentPage('home')
+        window.scrollTo(0, 0)
+      }}
+    />
+  )
+}
   return (
     <div className="app">
       <header className="navbar">
@@ -136,16 +147,19 @@ if (currentPage === 'tomographia') {
                 className="module-card"
                 key={module.id}
                 onClick={() => {
-                  if (module.id === '01') {
-                    setCurrentPage('cerebrum')
-                    window.scrollTo(0, 0)
-                  } else if (module.id === '02') {
-                    setCurrentPage('tomographia')
-                    window.scrollTo(0, 0)
-                  } else {
-                    setActiveModule(module)
-                  }
-                }}
+                if (module.id === '01') {
+                  setCurrentPage('cerebrum')
+                  window.scrollTo(0, 0)
+                } else if (module.id === '02') {
+                  setCurrentPage('tomographia')
+                  window.scrollTo(0, 0)
+                } else if (module.id === '03') {
+                  setCurrentPage('sectio')
+                  window.scrollTo(0, 0)
+                } else {
+                  setActiveModule(module)
+                }
+}}
 
               >
                 <div className="module-number">
