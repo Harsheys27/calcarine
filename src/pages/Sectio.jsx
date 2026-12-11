@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   ArrowLeft,
   Eye,
@@ -39,14 +39,248 @@ export default function Sectio({ onBack }) {
 
   const [activeTab, setActiveTab] = useState('explore')
 
+  const captureRef = useRef(null)
+  const fullscreenRef = useRef(null)
+  const exportingRef = useRef(false)
+
+  const [fullscreen, setFullscreen] =
+    useState(false)
+
+  const [fallbackFullscreen, setFallbackFullscreen] =
+    useState(false)
+
+  const [exportScale, setExportScale] =
+    useState(2)
+
+  const [exporting, setExporting] =
+    useState(false)
+
+  const [captureStatus, setCaptureStatus] =
+    useState('')
+
+  useEffect(() => {
+    function syncFullscreen() {
+      const element =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement
+
+      setFullscreen(
+        element === fullscreenRef.current
+      )
+    }
+
+    document.addEventListener(
+      'fullscreenchange',
+      syncFullscreen
+    )
+
+    document.addEventListener(
+      'webkitfullscreenchange',
+      syncFullscreen
+    )
+
+    return () => {
+      document.removeEventListener(
+        'fullscreenchange',
+        syncFullscreen
+      )
+
+      document.removeEventListener(
+        'webkitfullscreenchange',
+        syncFullscreen
+      )
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!fallbackFullscreen) return
+
+    const previousOverflow =
+      document.body.style.overflow
+
+    document.body.style.overflow = 'hidden'
+
+    function handleEscape(event) {
+      if (event.key === 'Escape') {
+        setFallbackFullscreen(false)
+      }
+    }
+
+    window.addEventListener(
+      'keydown',
+      handleEscape
+    )
+
+    return () => {
+      document.body.style.overflow =
+        previousOverflow
+
+      window.removeEventListener(
+        'keydown',
+        handleEscape
+      )
+    }
+  }, [fallbackFullscreen])
+
+  async function toggleFullscreen() {
+    const element = fullscreenRef.current
+
+    if (!element) return
+
+    if (fallbackFullscreen) {
+      setFallbackFullscreen(false)
+      return
+    }
+
+    const active =
+      document.fullscreenElement ||
+      document.webkitFullscreenElement
+
+    try {
+      if (active === element) {
+        const exit =
+          document.exitFullscreen ||
+          document.webkitExitFullscreen
+
+        if (exit) {
+          await exit.call(document)
+        }
+
+        return
+      }
+
+      const request =
+        element.requestFullscreen ||
+        element.webkitRequestFullscreen
+
+      if (request) {
+        await request.call(element)
+      } else {
+        setFallbackFullscreen(true)
+      }
+
+    } catch {
+      setFallbackFullscreen(true)
+    }
+  }
+
+  async function exportAnatomy() {
+    if (exportingRef.current) return
+
+    if (!captureRef.current) {
+      setCaptureStatus(
+        'Capture engine is not ready.'
+      )
+      return
+    }
+
+    exportingRef.current = true
+
+    setExporting(true)
+    setCaptureStatus('Rendering PNG...')
+
+    try {
+      const result = await captureRef.current(
+        exportScale,
+        renderMode
+      )
+
+      setCaptureStatus(
+        `PNG prepared: ${result.width} × ` +
+        `${result.height} px`
+      )
+
+    } catch (error) {
+      setCaptureStatus(
+        error.message || 'Export failed.'
+      )
+
+    } finally {
+      exportingRef.current = false
+      setExporting(false)
+    }
+  }
+
+  const [renderMode, setRenderMode] =
+    useState('standard')
+
+  const [globalOpacity, setGlobalOpacity] =
+    useState(1)
+
+  function changeRenderMode(mode) {
+    setRenderMode(mode)
+
+    const defaults = {
+      standard: 1,
+      transparent: 0.4,
+      xray: 0.25,
+      wireframe: 1,
+    }
+
+    setGlobalOpacity(defaults[mode] ?? 1)
+  }
+
+  function resetDisplay() {
+    setRenderMode('standard')
+    setGlobalOpacity(1)
+    setAutoRotate(false)
+  }
+
   const [section, setSection] = useState({
     enabled: false,
     axis: 'sagittal',
     position: 50,
     reverse: false,
+      mode: 'single',
+      thickness: 15,
+      showPlane: false,
   })
 
+  const [sectionPlaying, setSectionPlaying] =
+    useState(false)
+
+  const [sectionSpeed, setSectionSpeed] =
+    useState(1)
+
+  useEffect(() => {
+    if (!sectionPlaying || !section.enabled) return
+
+    const timer = window.setInterval(() => {
+      setSection((previous) => ({
+        ...previous,
+        position: previous.position >= 100
+          ? 0
+          : Math.min(
+              100,
+              previous.position + 1
+            ),
+      }))
+    }, 100 / sectionSpeed)
+
+    return () => window.clearInterval(timer)
+
+  }, [
+    sectionPlaying,
+    section.enabled,
+    sectionSpeed,
+  ])
+
+  function alignSection() {
+    const orientations = {
+      sagittal: section.reverse ? 'right' : 'left',
+      coronal: section.reverse ? 'posterior' : 'anterior',
+      axial: section.reverse ? 'inferior' : 'superior',
+    }
+
+    changeOrientation(
+      orientations[section.axis]
+    )
+  }
+
   function updateSection(changes) {
+    if (changes.enabled === false) {
+      setSectionPlaying(false)
+    }
     setSection((previous) => ({
       ...previous,
       ...changes,
@@ -54,11 +288,16 @@ export default function Sectio({ onBack }) {
   }
 
   function resetSection() {
+    setSectionPlaying(false)
+    setSectionSpeed(1)
     setSection({
       enabled: false,
       axis: 'sagittal',
       position: 50,
       reverse: false,
+      mode: 'single',
+      thickness: 15,
+      showPlane: false,
     })
   }
   const [cameraRequest, setCameraRequest] =
@@ -151,6 +390,10 @@ export default function Sectio({ onBack }) {
   setExplosion(0)
   setSearch('')
   resetSection()
+  resetDisplay()
+  setExportScale(2)
+  setCaptureStatus('')
+  setFallbackFullscreen(false)
   setActiveTab('explore')
   setCameraRequest(null)
   setViewerKey((previous) => previous + 1)
@@ -618,14 +861,147 @@ export default function Sectio({ onBack }) {
               <span>100%</span>
             </div>
 
-            <div className="sectio-section-actions">
+            
+            <div className="sectio-advanced-section">
+
+              <div className="sectio-advanced-heading">
+                ADVANCED SECTIONING
+              </div>
+
+              <div className="sectio-advanced-grid">
+
+                <button
+                  className={
+                    section.mode === 'single'
+                      ? 'active' : ''
+                  }
+                  onClick={() => updateSection({
+                    mode: 'single',
+                    enabled: true,
+                  })}
+                >
+                  Single plane
+                </button>
+
+                <button
+                  className={
+                    section.mode === 'slab'
+                      ? 'active' : ''
+                  }
+                  onClick={() => updateSection({
+                    mode: 'slab',
+                    enabled: true,
+                  })}
+                >
+                  Slab section
+                </button>
+
+                <button
+                  className={
+                    section.showPlane
+                      ? 'active' : ''
+                  }
+                  aria-pressed={section.showPlane}
+                  onClick={() => updateSection({
+                    showPlane: !section.showPlane,
+                    enabled: true,
+                  })}
+                >
+                  {section.showPlane
+                    ? 'Hide cutting plane'
+                    : 'Show cutting plane'}
+                </button>
+
+                <button
+                  onClick={alignSection}
+                  disabled={!section.enabled}
+                >
+                  Align camera
+                </button>
+
+              </div>
+
+              {section.mode === 'slab' && (
+                <div className="sectio-slab-controls">
+
+                  <label htmlFor="sectio-slab-thickness">
+                    SLAB THICKNESS
+                    <strong>
+                      {section.thickness}%
+                    </strong>
+                  </label>
+
+                  <input
+                    id="sectio-slab-thickness"
+                    type="range"
+                    min="2"
+                    max="100"
+                    step="1"
+                    value={section.thickness}
+                    disabled={!section.enabled}
+                    onChange={(event) =>
+                      updateSection({
+                        thickness:
+                          Number(event.target.value),
+                      })
+                    }
+                  />
+
+                </div>
+              )}
+
+              <div className="sectio-advanced-heading">
+                ANIMATED SECTION SWEEP
+              </div>
+
+              <div className="sectio-sweep-controls">
+
+                <button
+                  className={
+                    sectionPlaying ? 'active' : ''
+                  }
+                  onClick={() => {
+                    updateSection({ enabled: true })
+                    setSectionPlaying(
+                      (previous) => !previous
+                    )
+                  }}
+                >
+                  {sectionPlaying
+                    ? 'Pause sweep'
+                    : 'Play sweep'}
+                </button>
+
+                {[0.5, 1, 2].map((speed) => (
+                  <button
+                    key={speed}
+                    className={
+                      sectionSpeed === speed
+                        ? 'active' : ''
+                    }
+                    onClick={() =>
+                      setSectionSpeed(speed)
+                    }
+                  >
+                    {speed}x
+                  </button>
+                ))}
+
+              </div>
+
+            </div>
+
+<div className="sectio-section-actions">
 
               <button
                 className={
                   section.reverse ? 'active' : ''
                 }
                 aria-pressed={section.reverse}
-                disabled={!section.enabled}
+                disabled={
+                  !section.enabled ||
+                  section.mode === 'slab'
+                }
                 onClick={() =>
                   updateSection({
                     reverse: !section.reverse,
@@ -657,9 +1033,141 @@ export default function Sectio({ onBack }) {
                   DISPLAY CONTROLS
                 </div>
 
-                <div className="sectio-display-status">
-                  Advanced display controls are planned
-                  for Phase 7.6.4 and 7.6.5.
+                
+                <div className="sectio-render-label">
+                  RENDERING MODE
+                </div>
+
+                <div className="sectio-render-grid">
+
+                  {[
+                    ['standard', 'Standard',
+                      'Original anatomical colours'],
+
+                    ['transparent', 'Transparent',
+                      'Translucent anatomical surfaces'],
+
+                    ['xray', 'X-ray',
+                      'Simulated cyan visualization'],
+
+                    ['wireframe', 'Wireframe',
+                      'Polygon mesh inspection'],
+                  ].map(([id, label, description]) => (
+                    <button
+                      key={id}
+                      className={
+                        renderMode === id ? 'active' : ''
+                      }
+                      aria-pressed={renderMode === id}
+                      onClick={() =>
+                        changeRenderMode(id)
+                      }
+                    >
+                      <strong>{label}</strong>
+                      <span>{description}</span>
+                    </button>
+                  ))}
+
+                </div>
+
+                <div className="sectio-global-opacity">
+
+                  <label htmlFor="sectio-global-opacity">
+                    GLOBAL OPACITY
+
+                    <strong>
+                      {Math.round(globalOpacity * 100)}%
+                    </strong>
+                  </label>
+
+                  <input
+                    id="sectio-global-opacity"
+                    type="range"
+                    min="0.05"
+                    max="1"
+                    step="0.01"
+                    value={globalOpacity}
+                    onChange={(event) =>
+                      setGlobalOpacity(
+                        Number(event.target.value)
+                      )
+                    }
+                  />
+
+                  <div className="sectio-opacity-labels">
+                    <span>TRANSLUCENT</span>
+                    <span>OPAQUE</span>
+                  </div>
+
+                </div>
+
+                <button
+                  className="sectio-display-reset"
+                  onClick={resetDisplay}
+                >
+                  <RotateCcw size={14} />
+                  Reset display settings
+                </button>
+
+                
+                <div className="sectio-capture-panel">
+
+                  <div className="sectio-render-label">
+                    ANATOMICAL CAPTURE
+                  </div>
+
+                  <div className="sectio-capture-resolution">
+
+                    {[
+                      [1, 'Native'],
+                      [2, 'High / 2×'],
+                      [4, 'Ultra / 4×'],
+                    ].map(([scale, label]) => (
+                      <button
+                        key={scale}
+                        className={
+                          exportScale === scale
+                            ? 'active' : ''
+                        }
+                        aria-pressed={
+                          exportScale === scale
+                        }
+                        disabled={exporting}
+                        onClick={() =>
+                          setExportScale(scale)
+                        }
+                      >
+                        {label}
+                      </button>
+                    ))}
+
+                  </div>
+
+                  <div className="sectio-capture-actions">
+
+                    <button onClick={toggleFullscreen}>
+                      Fullscreen
+                    </button>
+
+                    <button
+                      onClick={exportAnatomy}
+                      disabled={exporting}
+                    >
+                      {exporting
+                        ? 'Exporting...'
+                        : 'Export PNG'}
+                    </button>
+
+                  </div>
+
+                  <p
+                    className="sectio-capture-status"
+                    role="status"
+                  >
+                    {captureStatus ||
+                      'PNG / Current anatomical view'}
+                  </p>
+
                 </div>
 
                 <div className="sectio-display-actions">
@@ -690,9 +1198,21 @@ export default function Sectio({ onBack }) {
 
           </div>
 
-          <div className="sectio-canvas">
+          <div
+            ref={fullscreenRef}
+            className={
+              `sectio-canvas ${
+                fallbackFullscreen
+                  ? 'sectio-fullscreen-fallback'
+                  : ''
+              }`
+            }
+          >
             <DissectionViewer
                 key={viewerKey}
+                captureRef={captureRef}
+                renderMode={renderMode}
+                globalOpacity={globalOpacity}
                 cameraRequest={cameraRequest}
                 section={section}
                 hiddenStructures={hiddenStructures}
@@ -702,6 +1222,41 @@ export default function Sectio({ onBack }) {
                 autoRotate={autoRotate}
                 explosion={explosion}
             />
+
+            <div className="sectio-canvas-tools">
+
+              <button
+                onClick={toggleFullscreen}
+                aria-label={
+                  fullscreen || fallbackFullscreen
+                    ? 'Exit fullscreen'
+                    : 'Enter fullscreen'
+                }
+              >
+                {fullscreen || fallbackFullscreen
+                  ? 'Exit fullscreen'
+                  : 'Fullscreen'}
+              </button>
+
+              <button
+                onClick={exportAnatomy}
+                disabled={exporting}
+              >
+                {exporting
+                  ? 'Exporting...'
+                  : `PNG / ${exportScale}×`}
+              </button>
+
+            </div>
+
+            {(fullscreen || fallbackFullscreen)
+              && captureStatus && (
+                <span className="sectio-capture-toast"
+                  role="status">
+                  {captureStatus}
+                </span>
+            )}
+
           </div>
 
           <footer className="sectio-viewer-footer">

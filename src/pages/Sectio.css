@@ -1105,3 +1105,266 @@
   }
 }
 
+
+
+/* PHASE 7.6.3B — ADVANCED SECTIONING */
+
+.sectio-advanced-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #293a33;
+}
+
+.sectio-advanced-heading {
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  margin: 8px 0 10px;
+}
+
+.sectio-advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.sectio-slab-controls {
+  padding: 12px 0;
+}
+
+.sectio-slab-controls label {
+  display: flex;
+  justify-content: space-between;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.sectio-slab-controls strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sectio-sweep-controls {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.sectio-control-content {
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #40584c #101815;
+}
+
+
+
+/* PHASE 7.6.4 — ADVANCED RENDERING */
+
+.sectio-render-label {
+  margin: 16px 0 10px;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.sectio-render-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.sectio-render-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  min-height: 65px;
+  padding: 12px;
+  background: #17211d;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  color: #b4c6bc;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.sectio-render-grid button strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sectio-render-grid button span {
+  font-size: 10px;
+  color: #83948b;
+  line-height: 1.4;
+}
+
+.sectio-render-grid button:hover,
+.sectio-render-grid button.active {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+.sectio-global-opacity {
+  padding: 16px 0;
+}
+
+.sectio-global-opacity label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.sectio-global-opacity strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sectio-global-opacity input {
+  width: 100%;
+  margin: 12px 0 6px;
+  accent-color: #809b92;
+  cursor: pointer;
+}
+
+.sectio-opacity-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #697a73;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.sectio-display-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #17211d;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  color: #809b92;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sectio-display-reset:hover {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+
+
+/* PHASE 7.6.5 — FULLSCREEN AND CAPTURE */
+
+.sectio-canvas:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  background: #0b100f;
+}
+
+.sectio-canvas:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  background: #0b100f;
+}
+
+.sectio-canvas.sectio-fullscreen-fallback {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  z-index: 99999;
+  background: #0b100f;
+}
+
+.sectio-canvas > .sectio-canvas-tools {
+  position: absolute !important;
+  inset: auto 18px 16px auto !important;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.sectio-canvas-tools button,
+.sectio-capture-resolution button,
+.sectio-capture-actions button {
+  padding: 9px 12px;
+  border: 1px solid #40584c;
+  border-radius: 4px;
+  background: #17211d;
+  color: #b4c6bc;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sectio-canvas-tools button:hover,
+.sectio-capture-resolution button:hover,
+.sectio-capture-resolution button.active,
+.sectio-capture-actions button:hover {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+.sectio-canvas-tools button:disabled,
+.sectio-capture-panel button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.sectio-capture-panel {
+  border-top: 1px solid #293a33;
+  padding: 4px 0 12px;
+}
+
+.sectio-capture-resolution {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sectio-capture-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sectio-capture-status {
+  color: #809b92;
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.sectio-capture-toast {
+  position: absolute;
+  bottom: 65px;
+  right: 18px;
+  z-index: 12;
+  padding: 10px 14px;
+  background: #17211d;
+  border: 1px solid #40584c;
+  color: #b4c6bc;
+  font-size: 11px;
+  max-width: 280px;
+}
+
