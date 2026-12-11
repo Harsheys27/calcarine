@@ -20,6 +20,12 @@ import {
   totalMeshes,
 } from '../data/dissection'
 
+import { sectioMetadata } from '../data/sectioMetadata'
+
+import { getAnatomicalRecord } from '../data/anatomicalRecords'
+
+import { scientificReferences } from '../data/scientificReferences'
+
 import './Sectio.css'
 
 export default function Sectio({ onBack }) {
@@ -1286,13 +1292,131 @@ export default function Sectio({ onBack }) {
 
               <h2>{selected.name}</h2>
 
-              {selected.latin && (
+              {(getAnatomicalRecord(selected.id)?.latin ||
+                selected.latin) && (
                 <div className="sectio-latin">
-                  {selected.latin}
+                  {getAnatomicalRecord(selected.id)?.latin ||
+                    selected.latin}
                 </div>
               )}
 
               <p>{selected.description}</p>
+
+              {getAnatomicalRecord(selected.id) && (
+                <div className="sectio-enhanced-record">
+
+                  <div className="sectio-record-divider" />
+
+                  <div className="sectio-knowledge-heading">
+                    ANATOMICAL KNOWLEDGE
+                  </div>
+
+                  <div className="sectio-knowledge-block">
+
+                    <span>LATERALITY</span>
+
+                    <p>
+                      {getAnatomicalRecord(selected.id).laterality}
+                    </p>
+
+                  </div>
+
+                  <div className="sectio-knowledge-block">
+
+                    <span>ANATOMICAL LOCATION</span>
+
+                    <p>
+                      {getAnatomicalRecord(selected.id).location}
+                    </p>
+
+                  </div>
+
+                  <details
+                    className="sectio-knowledge-section"
+                    open
+                  >
+
+                    <summary>Primary functions</summary>
+
+                    <ul>
+                      {getAnatomicalRecord(selected.id)
+                        .functions.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                    </ul>
+
+                  </details>
+
+                  <details className="sectio-knowledge-section">
+
+                    <summary>Anatomical relationships</summary>
+
+                    <ul>
+                      {getAnatomicalRecord(selected.id)
+                        .relationships.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                    </ul>
+
+                    <small>
+                      Related structures may not be
+                      represented in the current 3D dataset.
+                    </small>
+
+                  </details>
+
+                  <details className="sectio-knowledge-section">
+
+                    <summary>Vascular supply</summary>
+
+                    <p>
+                      {getAnatomicalRecord(selected.id)
+                        .bloodSupply}
+                    </p>
+
+                  </details>
+
+                  <details className="sectio-knowledge-section">
+
+                    <summary>Clinical relevance</summary>
+
+                    <p>
+                      {getAnatomicalRecord(selected.id)
+                        .clinicalRelevance}
+                    </p>
+
+                    <small>
+                      Educational information only.
+                      Not intended for diagnosis.
+                    </small>
+
+                  </details>
+
+                  <details className="sectio-knowledge-section">
+
+                    <summary>Dataset coverage</summary>
+
+                    <p>
+                      {getAnatomicalRecord(selected.id)
+                        .coverage}
+                    </p>
+
+                    <div className="sectio-mesh-identifiers">
+
+                      {selected.files.map((file) => (
+                        <code key={file}>{file}</code>
+                      ))}
+
+                    </div>
+
+                    <small>
+                      Source: BodyParts3D 4.0
+                    </small>
+
+                  </details>
+
+                </div>
+              )}
 
               <div className="sectio-record-divider" />
 
@@ -1403,6 +1527,281 @@ export default function Sectio({ onBack }) {
 
         </aside>
 
+      </div>
+
+      <details className="sectio-scientific-panel">
+
+        <summary className="sectio-scientific-summary">
+
+          <div>
+            <span className="sectio-scientific-kicker">
+              SCIENTIFIC DOCUMENTATION / 01
+            </span>
+
+            <h2>Scientific Information</h2>
+
+            <p>
+              Dataset provenance, methodology,
+              licensing and limitations.
+            </p>
+          </div>
+
+          <span className="sectio-scientific-toggle">
+            <span className="sectio-expand-label">
+              EXPAND +
+            </span>
+            <span className="sectio-collapse-label">
+              COLLAPSE −
+            </span>
+          </span>
+
+        </summary>
+
+        <div className="sectio-scientific-body">
+
+          <section className="sectio-scientific-section">
+
+            <div className="sectio-scientific-kicker">
+              01 / DATASET PROVENANCE
+            </div>
+
+            <h3>
+              {sectioMetadata.dataset.name}
+              {' '}
+              {sectioMetadata.dataset.version}
+            </h3>
+
+            <p>{sectioMetadata.dataset.provider}</p>
+
+            <div className="sectio-scientific-stats">
+
+              {[
+                [totalMeshes, 'ANATOMICAL MESHES'],
+                [
+                  dissectionStructures.length,
+                  'STRUCTURE GROUPS',
+                ],
+                [
+                  dissectionCategories.length,
+                  'ANATOMICAL CATEGORIES',
+                ],
+              ].map(([value, label]) => (
+                <div key={label}>
+                  <strong>{value}</strong>
+                  <span>{label}</span>
+                </div>
+              ))}
+
+            </div>
+
+            <div className="sectio-scientific-property">
+              <span>DATA FORMAT</span>
+              <strong>
+                {sectioMetadata.dataset.format}
+              </strong>
+            </div>
+
+            <div className="sectio-scientific-property">
+              <span>SOURCE ARCHIVE</span>
+              <strong>
+                {sectioMetadata.dataset.archive}
+              </strong>
+            </div>
+
+            <p>{sectioMetadata.purpose}</p>
+
+          </section>
+
+          <section className="sectio-scientific-section">
+
+            <div className="sectio-scientific-kicker">
+              02 / LICENSING & ATTRIBUTION
+            </div>
+
+            <h3>{sectioMetadata.dataset.license}</h3>
+
+            <p>{sectioMetadata.dataset.attribution}</p>
+
+            <div className="sectio-scientific-links">
+
+              {[
+                [
+                  'Original dataset',
+                  sectioMetadata.dataset.source,
+                ],
+                [
+                  'Official licensing information',
+                  sectioMetadata.dataset.officialLicense,
+                ],
+                [
+                  'Creative Commons licence',
+                  sectioMetadata.dataset.licenseUrl,
+                ],
+                [
+                  'Licence clarification',
+                  sectioMetadata.dataset.licenseClarification,
+                ],
+              ].map(([label, url]) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {label} ↗
+                </a>
+              ))}
+
+              <a
+                href={
+                  import.meta.env.BASE_URL +
+                  'models/sectio/ATTRIBUTION.md'
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Attribution record ↗
+              </a>
+
+            </div>
+
+          </section>
+
+          <section className="sectio-scientific-section">
+
+            <div className="sectio-scientific-kicker">
+              03 / VISUALIZATION METHODOLOGY
+            </div>
+
+            <h3>Dataset adaptations</h3>
+
+            <ul>
+              {sectioMetadata.adaptations.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+
+          </section>
+
+          <section className="sectio-scientific-section">
+
+            <div className="sectio-scientific-kicker">
+              04 / EXPLORATION CAPABILITIES
+            </div>
+
+            <h3>Interactive anatomical tools</h3>
+
+            <ul>
+              {sectioMetadata.capabilities.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+
+          </section>
+
+          <section className="sectio-scientific-section
+            sectio-scientific-wide">
+
+            <div className="sectio-scientific-kicker">
+              05 / SCIENTIFIC LIMITATIONS
+            </div>
+
+            <h3>Scope and interpretation</h3>
+
+            <ul>
+              {sectioMetadata.limitations.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+
+          </section>
+
+          <section className="sectio-scientific-section
+            sectio-scientific-wide sectio-bibliography">
+
+            <div className="sectio-scientific-kicker">
+              06 / SCIENTIFIC REFERENCES
+            </div>
+
+            <h3>Scientific bibliography</h3>
+
+            <p>
+              Dataset provenance and recommended
+              educational reference literature.
+            </p>
+
+            <div className="sectio-reference-list">
+
+              {scientificReferences.map((reference) => (
+                <article
+                  className="sectio-reference"
+                  key={reference.id}
+                >
+
+                  <div className="sectio-reference-type">
+                    {reference.type}
+                    {' / '}
+                    {reference.year}
+                  </div>
+
+                  <h4>{reference.title}</h4>
+
+                  <p>{reference.authors}</p>
+
+                  <p>{reference.publication}</p>
+
+                  <div className="sectio-reference-scope">
+                    {reference.scope}
+                  </div>
+
+                  {reference.doi && (
+                    <div className="sectio-reference-doi">
+                      DOI: {reference.doi}
+                    </div>
+                  )}
+
+                  <a
+                    href={reference.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View original reference ↗
+                  </a>
+
+                </article>
+              ))}
+
+            </div>
+
+            <p className="sectio-reference-notice">
+              Anatomical records are educational summaries.
+              These references provide general background
+              and dataset provenance. Individual anatomical
+              claims have not undergone independent expert
+              review or clinical validation.
+            </p>
+
+          </section>
+
+          <div className="sectio-scientific-notice">
+            <strong>EDUCATIONAL USE ONLY</strong>
+            <p>{sectioMetadata.disclaimer}</p>
+          </div>
+
+        </div>
+
+      </details>
+
+      <div className="sectio-attribution-strip">
+        {sectioMetadata.dataset.attribution}
+        {' · '}
+        <a
+          href={sectioMetadata.dataset.licenseUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Licence information
+        </a>
       </div>
 
       <div className="sectio-disclaimer">
