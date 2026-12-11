@@ -506,3 +506,1309 @@
   border-color: #40584c;
   color: var(--sectio-accent);
 }
+
+/* ANATOMICAL EXPLORATION PRESETS */
+
+.sectio-presets-panel {
+  padding: 14px 20px;
+  background: #101815;
+  border-bottom: 1px solid #293a33;
+}
+
+.sectio-presets-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.sectio-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sectio-presets-grid button,
+.sectio-layer-controls button {
+  padding: 10px 8px;
+  border: 1px solid #293a33;
+  border-radius: 3px;
+  background: #101815;
+  color: #8b9c94;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sectio-presets-grid button:hover,
+.sectio-layer-controls button:hover {
+  border-color: #809b92;
+  color: #c4d4cc;
+}
+
+.sectio-presets-grid button.active,
+.sectio-layer-controls button.active {
+  background: #263b32;
+  border-color: #526d60;
+  color: #c4d4cc;
+}
+
+.sectio-preset-description {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  color: #8b9c94;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.sectio-preset-description strong {
+  color: #809b92;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.sectio-layer-controls {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #293a33;
+}
+
+.sectio-layer-controls > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #809b92;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.sectio-layer-controls > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .sectio-presets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* PHASE 7.5.2 — WORKSPACE REFINEMENT */
+
+.sectio-workspace {
+  grid-template-columns: 240px minmax(0, 1fr) 280px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.sectio-canvas {
+  min-height: 620px;
+  flex: 1;
+}
+
+.sectio-structure-list {
+  max-height: 780px;
+  overflow-y: auto;
+}
+
+.sectio-structure-name {
+  font-size: 12px;
+  padding: 12px 9px;
+}
+
+.sectio-category {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.sectio-record-content {
+  padding: 20px;
+}
+
+.sectio-record p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.sectio-presets-grid button,
+.sectio-layer-controls button,
+.sectio-explosion-buttons button {
+  font-size: 12px;
+  min-height: 36px;
+}
+
+.sectio-preset-description {
+  font-size: 11px;
+}
+
+.sectio-presets-panel,
+.sectio-explosion-panel {
+  padding: 12px 16px;
+}
+
+.sectio-toolbar {
+  font-size: 11px;
+}
+
+.sectio-viewer-footer {
+  font-size: 10px;
+}
+
+@media (max-width: 1200px) {
+  .sectio-workspace {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .sectio-record {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .sectio-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .sectio-canvas {
+    min-height: 460px;
+  }
+
+  .sectio-structure-list {
+    max-height: 300px;
+  }
+
+  .sectio-presets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* PHASE 7.6.1 — ANATOMICAL ORIENTATION */
+
+.sectio-orientation-panel {
+  padding: 12px 16px;
+  background: #101815;
+  border-bottom: 1px solid #293a33;
+}
+
+.sectio-orientation-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.sectio-orientation-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sectio-orientation-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 55px;
+  padding: 8px 4px;
+  background: #17211d;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  color: #809b92;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.sectio-orientation-grid button strong {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.sectio-orientation-grid button span {
+  font-size: 9px;
+  color: #8b9c94;
+}
+
+.sectio-orientation-grid button:hover,
+.sectio-orientation-grid button:focus-visible {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+.sectio-reframe-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px;
+  background: transparent;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  color: #809b92;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sectio-reframe-button:hover {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+@media (max-width: 1400px) {
+  .sectio-orientation-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+
+/* PHASE 7.6.2 — ANATOMICAL SECTIONING */
+
+.sectio-section-panel {
+  padding: 12px 16px;
+  background: #101815;
+  border-bottom: 1px solid #293a33;
+}
+
+.sectio-section-heading,
+.sectio-section-heading > div,
+.sectio-section-depth,
+.sectio-section-labels {
+  display: flex;
+  align-items: center;
+}
+
+.sectio-section-heading,
+.sectio-section-depth,
+.sectio-section-labels {
+  justify-content: space-between;
+}
+
+.sectio-section-heading {
+  margin-bottom: 12px;
+}
+
+.sectio-section-heading > div {
+  gap: 8px;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.sectio-section-panel button {
+  background: #17211d;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  padding: 9px 10px;
+  color: #809b92;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sectio-section-panel button:hover:not(:disabled),
+.sectio-section-panel button.active {
+  background: #263b32;
+  border-color: #809b92;
+  color: #c2d6cc;
+}
+
+.sectio-section-panel button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sectio-section-axes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.sectio-section-depth {
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.sectio-section-depth strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sectio-section-panel input[type="range"] {
+  width: 100%;
+  margin: 12px 0 5px;
+  accent-color: #809b92;
+  cursor: pointer;
+}
+
+.sectio-section-panel input:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sectio-section-labels {
+  color: #697a73;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.sectio-section-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.sectio-section-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+
+
+/* PHASE 7.6.3A — WORKSPACE REDESIGN */
+
+.sectio-page {
+  padding: 20px;
+}
+
+.sectio-header {
+  padding-bottom: 18px;
+  margin-bottom: 16px;
+}
+
+.sectio-header h1 {
+  font-size: 36px;
+}
+
+.sectio-back {
+  margin-bottom: 14px;
+}
+
+.sectio-workspace {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 260px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.sectio-directory,
+.sectio-record {
+  min-width: 0;
+  grid-column: auto;
+}
+
+.sectio-viewer-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sectio-control-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 8px;
+  background: #0e1512;
+  border-bottom: 1px solid #293a33;
+}
+
+.sectio-control-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #8b9c94;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.sectio-control-tabs button:hover {
+  background: #17211d;
+  color: #c4d5cd;
+}
+
+.sectio-control-tabs button.active {
+  background: #263b32;
+  border-color: #526d60;
+  color: #dce5df;
+}
+
+.sectio-control-content {
+  background: #101815;
+  flex-shrink: 0;
+  border-bottom: 1px solid #293a33;
+}
+
+.sectio-tab-content[hidden] {
+  display: none !important;
+}
+
+.sectio-canvas {
+  position: relative;
+  flex: 1 0 auto;
+  height: clamp(500px, 65vh, 850px);
+  min-height: 500px;
+  background: #0b100f;
+}
+
+.sectio-structure-list {
+  max-height: 850px;
+  overflow-y: auto;
+}
+
+.sectio-structure-name {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sectio-panel-heading {
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 14px;
+}
+
+.sectio-record-content {
+  padding: 16px;
+}
+
+.sectio-record h2 {
+  font-size: 21px;
+}
+
+.sectio-record p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.sectio-display-panel {
+  padding: 16px;
+}
+
+.sectio-display-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: #809b92;
+}
+
+.sectio-display-status {
+  padding: 14px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #83948b;
+}
+
+.sectio-display-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sectio-display-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px;
+  background: #17211d;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  color: #809b92;
+  font-size: 12px;
+}
+
+.sectio-display-actions button:hover,
+.sectio-display-actions button.active {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+@media (max-width: 1250px) {
+  .sectio-workspace {
+    grid-template-columns: 210px minmax(0, 1fr) 220px;
+  }
+
+  .sectio-presets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1050px) {
+  .sectio-workspace {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .sectio-record {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .sectio-page {
+    padding: 12px;
+  }
+
+  .sectio-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sectio-viewer-panel {
+    grid-row: 1;
+  }
+
+  .sectio-canvas {
+    height: 480px;
+    min-height: 480px;
+  }
+
+  .sectio-structure-list {
+    max-height: 320px;
+  }
+
+  .sectio-control-tabs button {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .sectio-control-tabs button svg {
+    width: 12px;
+  }
+}
+
+
+
+/* PHASE 7.6.3B — ADVANCED SECTIONING */
+
+.sectio-advanced-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #293a33;
+}
+
+.sectio-advanced-heading {
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  margin: 8px 0 10px;
+}
+
+.sectio-advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.sectio-slab-controls {
+  padding: 12px 0;
+}
+
+.sectio-slab-controls label {
+  display: flex;
+  justify-content: space-between;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.sectio-slab-controls strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sectio-sweep-controls {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.sectio-control-content {
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #40584c #101815;
+}
+
+
+
+/* PHASE 7.6.4 — ADVANCED RENDERING */
+
+.sectio-render-label {
+  margin: 16px 0 10px;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.sectio-render-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.sectio-render-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  min-height: 65px;
+  padding: 12px;
+  background: #17211d;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  color: #b4c6bc;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.sectio-render-grid button strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sectio-render-grid button span {
+  font-size: 10px;
+  color: #83948b;
+  line-height: 1.4;
+}
+
+.sectio-render-grid button:hover,
+.sectio-render-grid button.active {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+.sectio-global-opacity {
+  padding: 16px 0;
+}
+
+.sectio-global-opacity label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+.sectio-global-opacity strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sectio-global-opacity input {
+  width: 100%;
+  margin: 12px 0 6px;
+  accent-color: #809b92;
+  cursor: pointer;
+}
+
+.sectio-opacity-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #697a73;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.sectio-display-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #17211d;
+  border: 1px solid #293a33;
+  border-radius: 4px;
+  color: #809b92;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sectio-display-reset:hover {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+
+
+/* PHASE 7.6.5 — FULLSCREEN AND CAPTURE */
+
+.sectio-canvas:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  background: #0b100f;
+}
+
+.sectio-canvas:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  background: #0b100f;
+}
+
+.sectio-canvas.sectio-fullscreen-fallback {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  z-index: 99999;
+  background: #0b100f;
+}
+
+.sectio-canvas > .sectio-canvas-tools {
+  position: absolute !important;
+  inset: auto 18px 16px auto !important;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.sectio-canvas-tools button,
+.sectio-capture-resolution button,
+.sectio-capture-actions button {
+  padding: 9px 12px;
+  border: 1px solid #40584c;
+  border-radius: 4px;
+  background: #17211d;
+  color: #b4c6bc;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sectio-canvas-tools button:hover,
+.sectio-capture-resolution button:hover,
+.sectio-capture-resolution button.active,
+.sectio-capture-actions button:hover {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+.sectio-canvas-tools button:disabled,
+.sectio-capture-panel button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.sectio-capture-panel {
+  border-top: 1px solid #293a33;
+  padding: 4px 0 12px;
+}
+
+.sectio-capture-resolution {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sectio-capture-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sectio-capture-status {
+  color: #809b92;
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.sectio-capture-toast {
+  position: absolute;
+  bottom: 65px;
+  right: 18px;
+  z-index: 12;
+  padding: 10px 14px;
+  background: #17211d;
+  border: 1px solid #40584c;
+  color: #b4c6bc;
+  font-size: 11px;
+  max-width: 280px;
+}
+
+
+
+/* PHASE 7.7.2 — SCIENTIFIC DOCUMENTATION */
+
+.sectio-scientific-panel {
+  margin-top: 20px;
+  border: 1px solid #293a33;
+  background: #101815;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.sectio-scientific-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sectio-scientific-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sectio-scientific-summary::marker {
+  content: '';
+}
+
+.sectio-scientific-summary:hover {
+  background: #15201b;
+}
+
+.sectio-scientific-kicker {
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+
+.sectio-scientific-summary h2 {
+  color: #dce6df;
+  font-size: 23px;
+  font-weight: 500;
+  margin: 8px 0;
+}
+
+.sectio-scientific-summary p {
+  color: #91a69b;
+  font-size: 12px;
+  margin: 0;
+}
+
+.sectio-scientific-toggle {
+  color: #a8bdb0;
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.sectio-collapse-label {
+  display: none;
+}
+
+.sectio-scientific-panel[open] .sectio-expand-label {
+  display: none;
+}
+
+.sectio-scientific-panel[open] .sectio-collapse-label {
+  display: inline;
+}
+
+.sectio-scientific-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px;
+  border-top: 1px solid #293a33;
+}
+
+.sectio-scientific-section {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #293a33;
+  background: #0d1512;
+  border-radius: 4px;
+}
+
+.sectio-scientific-section h3 {
+  font-size: 19px;
+  font-weight: 500;
+  color: #dce6df;
+  margin: 12px 0;
+}
+
+.sectio-scientific-section p,
+.sectio-scientific-section li {
+  color: #a1b4a9;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.sectio-scientific-section ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.sectio-scientific-section li {
+  margin-bottom: 5px;
+}
+
+.sectio-scientific-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.sectio-scientific-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 10px;
+  border: 1px solid #293a33;
+  background: #15201b;
+}
+
+.sectio-scientific-stats strong {
+  font-size: 28px;
+  font-weight: 400;
+  color: #b4c6bc;
+}
+
+.sectio-scientific-stats span {
+  color: #809b92;
+  font-size: 9px;
+  letter-spacing: 1px;
+  line-height: 1.5;
+}
+
+.sectio-scientific-property {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #293a33;
+  font-size: 11px;
+  color: #809b92;
+}
+
+.sectio-scientific-property strong {
+  color: #b4c6bc;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.sectio-scientific-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.sectio-scientific-links a {
+  color: #a9c9b8;
+  padding: 11px 12px;
+  border: 1px solid #293a33;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.sectio-scientific-links a:hover {
+  background: #263b32;
+  border-color: #809b92;
+}
+
+.sectio-scientific-wide,
+.sectio-scientific-notice {
+  grid-column: 1 / -1;
+}
+
+.sectio-scientific-notice {
+  padding: 20px;
+  background: #15201b;
+  border-left: 3px solid #809b92;
+}
+
+.sectio-scientific-notice strong {
+  color: #b4c6bc;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.sectio-scientific-notice p {
+  color: #a1b4a9;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+.sectio-attribution-strip {
+  padding: 16px 10px;
+  color: #91a69b;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.sectio-attribution-strip a {
+  color: #b4c6bc;
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .sectio-scientific-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .sectio-scientific-summary {
+    padding: 18px;
+  }
+
+  .sectio-scientific-section {
+    padding: 16px;
+  }
+
+  .sectio-scientific-stats strong {
+    font-size: 23px;
+  }
+}
+
+
+
+/* PHASE 7.7.3B — ENHANCED ANATOMICAL RECORDS */
+
+.sectio-enhanced-record {
+  min-width: 0;
+}
+
+.sectio-knowledge-heading {
+  font-size: 10px;
+  letter-spacing: 1.8px;
+  color: #809b92;
+  margin: 18px 0;
+}
+
+.sectio-knowledge-block {
+  margin: 0 0 18px;
+}
+
+.sectio-knowledge-block > span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  color: #809b92;
+  margin-bottom: 6px;
+}
+
+.sectio-knowledge-block p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #b4c6bc;
+  margin: 0;
+}
+
+.sectio-knowledge-section {
+  border: 1px solid #293a33;
+  background: #101815;
+  border-radius: 4px;
+  margin: 7px 0;
+  overflow: hidden;
+}
+
+.sectio-knowledge-section summary {
+  padding: 12px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b4c6bc;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sectio-knowledge-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.sectio-knowledge-section summary::marker {
+  content: '';
+}
+
+.sectio-knowledge-section summary::after {
+  content: '+';
+  color: #809b92;
+  font-size: 15px;
+}
+
+.sectio-knowledge-section[open] summary::after {
+  content: '−';
+}
+
+.sectio-knowledge-section[open] summary {
+  background: #17211d;
+  border-bottom: 1px solid #293a33;
+}
+
+.sectio-knowledge-section summary:hover {
+  background: #1b2b23;
+}
+
+.sectio-knowledge-section p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #a1b4a9;
+  padding: 12px;
+  margin: 0;
+}
+
+.sectio-knowledge-section ul {
+  padding: 10px 12px 10px 26px;
+  margin: 0;
+}
+
+.sectio-knowledge-section li {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #a1b4a9;
+  margin-bottom: 5px;
+}
+
+.sectio-knowledge-section small {
+  display: block;
+  padding: 8px 12px 12px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #809b92;
+}
+
+.sectio-mesh-identifiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 12px 8px;
+}
+
+.sectio-mesh-identifiers code {
+  padding: 5px 7px;
+  background: #17211d;
+  border: 1px solid #293a33;
+  color: #b4c6bc;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+.sectio-record-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+
+
+/* PHASE 7.7.4 — SCIENTIFIC BIBLIOGRAPHY */
+
+.sectio-reference-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.sectio-reference {
+  padding: 20px;
+  border: 1px solid #293a33;
+  background: #101815;
+  min-width: 0;
+  border-radius: 4px;
+}
+
+.sectio-reference-type {
+  color: #809b92;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.sectio-reference h4 {
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: #dce6df;
+  margin: 12px 0;
+}
+
+.sectio-reference p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 5px 0;
+}
+
+.sectio-reference-scope {
+  color: #91a69b;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.sectio-reference-doi {
+  font-size: 11px;
+  color: #809b92;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
+
+.sectio-reference a {
+  display: inline-block;
+  margin-top: 16px;
+  color: #a9c9b8;
+  font-size: 12px;
+  text-decoration: none;
+  border-bottom: 1px solid #40584c;
+  padding-bottom: 4px;
+}
+
+.sectio-reference a:hover {
+  color: #dce6df;
+}
+
+.sectio-reference-notice {
+  border-top: 1px solid #293a33;
+  padding-top: 16px;
+  margin-top: 20px;
+}
+
+@media (max-width: 800px) {
+  .sectio-reference-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

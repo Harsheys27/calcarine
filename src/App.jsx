@@ -1,10 +1,10 @@
 
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import './App.css'
-import BrainViewer from './components/BrainViewer'
-import Cerebrum from './pages/Cerebrum'
-import Tomographia from './pages/Tomographia'
-import Sectio from './pages/Sectio'
+const BrainViewer = lazy(() => import('./components/BrainViewer'))
+const Cerebrum = lazy(() => import('./pages/Cerebrum'))
+const Tomographia = lazy(() => import('./pages/Tomographia'))
+const Sectio = lazy(() => import('./pages/Sectio'))
 
 const modules = [
   {
@@ -57,38 +57,53 @@ const modules = [
   },
 ]
 
+
+function ModuleLoading({ name, onBack }) {
+  return (
+    <div className="calcarine-module-loading">
+      <div className="calcarine-loading-ring" />
+      <span>CALCARINE / INITIALIZING MODULE</span>
+      <h2>{name}</h2>
+      <p>Preparing visualization environment...</p>
+      <button onClick={onBack}>
+        RETURN TO LABORATORY
+      </button>
+    </div>
+  )
+}
+
 function App() {
   const [activeModule, setActiveModule] = useState(null)
   const [currentPage, setCurrentPage] = useState('home')
 
 if (currentPage === 'cerebrum') {
   return (
-    <Cerebrum
+    <Suspense fallback={<ModuleLoading name="CEREBRUM" onBack={() => setCurrentPage("home")} />}><Cerebrum
       onBack={() => {
         setCurrentPage('home')
         window.scrollTo(0, 0)
       }}
-    />
+    /></Suspense>
   )
 }
 if (currentPage === 'tomographia') {
   return (
-    <Tomographia
+    <Suspense fallback={<ModuleLoading name="TOMOGRAPHIA" onBack={() => setCurrentPage("home")} />}><Tomographia
       onBack={() => {
         setCurrentPage('home')
         window.scrollTo(0, 0)
       }}
-    />
+    /></Suspense>
   )
 }
 if (currentPage === 'sectio') {
   return (
-    <Sectio
+    <Suspense fallback={<ModuleLoading name="SECTIO" onBack={() => setCurrentPage("home")} />}><Sectio
       onBack={() => {
         setCurrentPage('home')
         window.scrollTo(0, 0)
       }}
-    />
+    /></Suspense>
   )
 }
   return (
@@ -107,7 +122,13 @@ if (currentPage === 'sectio') {
       <main>
         <section className="hero">
           <div className="hero-brain">
-            <BrainViewer />
+            <Suspense fallback={
+      <div className="calcarine-hero-loading">
+        INITIALIZING CEREBRAL MODEL
+      </div>
+    }>
+      <BrainViewer />
+    </Suspense>
           </div>
           <div className="eyebrow">
             <span className="status-dot"></span>
