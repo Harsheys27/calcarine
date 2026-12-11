@@ -239,6 +239,34 @@ Three.js, React Three Fiber and React Three Drei.
 
 ---
 
+## Performance Architecture
+
+CALCARINE uses React lazy loading and module-level
+code splitting to load visualization components on demand.
+
+Each laboratory module has an independent loading boundary,
+allowing the application interface to render before its
+visualization dependencies finish loading.
+
+### Production Build Optimization
+
+| Metric | Before | After |
+|---|---|---|
+| Entry JavaScript | 2,137.62 kB | 227.36 kB |
+| Entry JavaScript (gzip) | 671.29 kB | 71.44 kB |
+| Initial CSS | 43.32 kB | 16.99 kB |
+
+The initial JavaScript entry bundle was reduced by 89.36%.
+
+Visualization engines and compression libraries remain
+separate dependencies. The interactive homepage brain
+still requires NiiVue after the initial application loads.
+
+Bundle size reductions do not directly represent measured
+page-loading speed improvements.
+
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -446,7 +474,7 @@ CALCARINE is an educational visualization platform.
 - [x] High-resolution anatomical image capture
 - [x] Scientific anatomical knowledge database
 - [x] Dataset provenance and bibliography
-- [ ] Production performance optimization
+- [x] Production performance optimization
 - [ ] SECTIO v0.3.0 release
 - [ ] EXCITATIO cortical stimulation module
 - [ ] PATHOLOGIA neuropathology module
